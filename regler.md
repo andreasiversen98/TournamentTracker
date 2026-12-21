@@ -21,3 +21,4 @@ Fyll ut tabellen før du koder. Den trenger ikke å være riktig. Du skal sammen
 
 - Når holder det å se på verdien, og når må objektet sjekke regelen?
 - Idé til senere: påmelding der en admin må godkjenne lagene.
+- Idé til senere: kampene spilles live i 1 minutt med tilfeldige mål. Hvor skal tilfeldigheten og klokka ligge, når domenet skal kunne testes? Og hva skjer med regel 8 når resultatet endres underveis?
