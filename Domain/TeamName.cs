@@ -5,4 +5,32 @@ namespace Domain;
 // Trenger bare selve navnet for å sjekke.
 public class TeamName
 {
+    public string Text { get; }
+
+    private TeamName(string text)
+    {
+        Text = text;
+    }
+
+    public static Result<TeamName> Create(string? input)
+    {
+        if (string.IsNullOrWhiteSpace(input))
+        {
+            return Result<TeamName>.Fail("Lagnavnet kan ikke være tomt.");
+        }
+
+        string trimmed = input.Trim();
+
+        if (trimmed.Length < 2)
+        {
+            return Result<TeamName>.Fail("Lagnavnet må ha minst 2 tegn.");
+        }
+
+        if (trimmed.Length > 30)
+        {
+            return Result<TeamName>.Fail("Lagnavnet kan ha høyst 30 tegn.");
+        }
+
+        return Result<TeamName>.Success(new TeamName(trimmed));
+    }
 }
