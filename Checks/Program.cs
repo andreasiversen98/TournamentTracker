@@ -27,6 +27,46 @@ Result<TeamName> name = TeamName.Create("Falk");
 var team = new Team(name.Value!);
 Check("Laget har navnet det ble laget med", team.Name.Text == "Falk");
 
+Result<Goals> minusOne = Goals.Create(-1);
+Check("-1 mål sier nei", minusOne.IsSuccess == false);
+Check("Avslaget har feilkoden invalid", minusOne.ErrorCode == "invalid");
+
+Result<Goals> zero = Goals.Create(0);
+Check("0 mål sier ja", zero.IsSuccess == true);
+
+Result<Goals> ninetyNine = Goals.Create(99);
+Check("99 mål sier ja", ninetyNine.IsSuccess == true);
+
+Result<Goals> hundred = Goals.Create(100);
+Check("100 mål sier nei", hundred.IsSuccess == false);
+
+Result<Match> newMatch = Match.Create(MakeTeam("Falk"), MakeTeam("Elg"));
+Check("En kamp mellom to lag sier ja", newMatch.IsSuccess == true);
+Check("En ny kamp er ikke spilt", newMatch.Value!.IsPlayed == false);
+
+Result<Match> selfMatch = Match.Create(MakeTeam("Falk"), MakeTeam("Falk"));
+Check("Et lag som møter seg selv sier nei", selfMatch.IsSuccess == false);
+Check("Avslaget har feilkoden invalid", selfMatch.ErrorCode == "invalid");
+
+Result<Match> sameNameMatch = Match.Create(MakeTeam("Falk"), MakeTeam("falk"));
+Check("Falk mot falk sier nei", sameNameMatch.IsSuccess == false);
+
+var drawMatch = Match.Create(MakeTeam("Falk"), MakeTeam("Elg")).Value!;
+drawMatch.RegisterResult(Goals.Create(0).Value!, Goals.Create(0).Value!);
+Check("En kamp som endte 0–0 er spilt", drawMatch.IsPlayed == true);
+
+var match = Match.Create(MakeTeam("Falk"), MakeTeam("Elg")).Value!;
+match.RegisterResult(Goals.Create(2).Value!, Goals.Create(1).Value!);
+Result<Match> secondResult = match.RegisterResult(Goals.Create(5).Value!, Goals.Create(5).Value!);
+Check("Et nytt resultat sier nei", secondResult.IsSuccess == false);
+Check("Avslaget har feilkoden conflict", secondResult.ErrorCode == "conflict");
+Check("Resultatet er fortsatt 2–1", match.Score!.Home.Number == 2 && match.Score.Away.Number == 1);
+
+static Team MakeTeam(string teamName)
+{
+    return new Team(TeamName.Create(teamName).Value!);
+}
+
 static void Check(string description, bool isOk)
 {
     string status = isOk ? "OK  " : "FEIL";
