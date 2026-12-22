@@ -59,6 +59,17 @@ public class Tournament
         return result;
     }
 
+    public Result<Match> RegisterResult(int matchNumber, Goals homeGoals, Goals awayGoals)
+    {
+        if (matchNumber < 1 || matchNumber > _matches.Count)
+        {
+            return Result<Match>.Fail($"Kamp nummer {matchNumber} finnes ikke.", "notfound");
+        }
+
+        Match match = _matches[matchNumber - 1];
+        return match.RegisterResult(homeGoals, awayGoals);
+    }
+
     private Team? FindTeam(TeamName name)
     {
         return _teams.Find(t =>
