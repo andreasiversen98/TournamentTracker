@@ -21,10 +21,7 @@ public class Match
 
     public static Result<Match> Create(Team home, Team away)
     {
-        bool sameTeam = string.Equals(
-            home.Name.Text, away.Name.Text, StringComparison.OrdinalIgnoreCase);
-
-        if (sameTeam)
+        if (home.Name.IsSameAs(away.Name))
         {
             return Result<Match>.Fail("Et lag kan ikke møte seg selv.");
         }

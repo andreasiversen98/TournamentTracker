@@ -32,4 +32,9 @@ public class TeamName
 
         return Result<TeamName>.Success(new TeamName(trimmed));
     }
+
+    public bool IsSameAs(TeamName other)
+    {
+        return string.Equals(Text, other.Text, StringComparison.OrdinalIgnoreCase);
+    }
 }

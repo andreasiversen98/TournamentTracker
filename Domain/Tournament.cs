@@ -72,8 +72,7 @@ public class Tournament
 
     private Team? FindTeam(TeamName name)
     {
-        return _teams.Find(t =>
-            string.Equals(t.Name.Text, name.Text, StringComparison.OrdinalIgnoreCase));
+        return _teams.Find(t => t.Name.IsSameAs(name));
     }
 
     private bool HaveMatch(Team a, Team b)
