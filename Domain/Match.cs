@@ -9,10 +9,9 @@ public class Match
     public Team Home { get; }
     public Team Away { get; }
 
-    public Goals? HomeGoals { get; private set; }
-    public Goals? AwayGoals { get; private set; }
+    public Score? Score { get; private set; }
 
-    public bool IsPlayed => HomeGoals != null;
+    public bool IsPlayed => Score != null;
 
     private Match(Team home, Team away)
     {
@@ -40,8 +39,7 @@ public class Match
             return Result<Match>.Fail("Kampen har allerede et resultat.", "conflict");
         }
 
-        HomeGoals = homeGoals;
-        AwayGoals = awayGoals;
+        Score = new Score(homeGoals, awayGoals);
         return Result<Match>.Success(this);
     }
 }
