@@ -42,12 +42,21 @@ public class TournamentStorage
             return Result<Tournament>.Success(new Tournament());
         }
 
-        string json = File.ReadAllText(_path);
-        SavedTournament saved = JsonSerializer.Deserialize<SavedTournament>(json, JsonOptions)!;
-
         try
         {
+            string json = File.ReadAllText(_path);
+            SavedTournament? saved = JsonSerializer.Deserialize<SavedTournament>(json, JsonOptions);
+
+            if (saved?.Teams == null || saved.Matches == null)
+            {
+                return Result<Tournament>.Fail("Fila må ha både teams og matches.");
+            }
+
             return Result<Tournament>.Success(CreateTournament(saved));
+        }
+        catch (JsonException exception)
+        {
+            return Result<Tournament>.Fail($"Fila har en skrivefeil ved linje {exception.LineNumber + 1}.");
         }
         catch (InvalidDataException exception)
         {
