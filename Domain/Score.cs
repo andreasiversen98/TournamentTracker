@@ -5,6 +5,9 @@ public class Score
     public Goals Home { get; }
     public Goals Away { get; }
 
+    public int HomeGoals => Home.Number;
+    public int AwayGoals => Away.Number;
+
     public Score(Goals home, Goals away)
     {
         Home = home;

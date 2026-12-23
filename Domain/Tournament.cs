@@ -100,8 +100,8 @@ public class Tournament
                 continue;
             }
 
-            int ownGoals = isHome ? match.Score.Home.Number : match.Score.Away.Number;
-            int otherGoals = isHome ? match.Score.Away.Number : match.Score.Home.Number;
+            int ownGoals = isHome ? match.Score.HomeGoals : match.Score.AwayGoals;
+            int otherGoals = isHome ? match.Score.AwayGoals : match.Score.HomeGoals;
 
             goalsFor += ownGoals;
             goalsAgainst += otherGoals;
