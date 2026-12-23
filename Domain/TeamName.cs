@@ -37,4 +37,9 @@ public class TeamName
     {
         return string.Equals(Text, other.Text, StringComparison.OrdinalIgnoreCase);
     }
+
+    public override string ToString()
+    {
+        return Text;
+    }
 }
