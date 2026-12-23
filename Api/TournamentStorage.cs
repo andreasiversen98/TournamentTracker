@@ -26,7 +26,23 @@ public class TournamentStorage
             saved.Teams.Add(team.Name.ToString());
         }
 
+        foreach (Match match in tournament.Matches)
+        {
+            saved.Matches.Add(CreateSavedMatch(match));
+        }
+
         string json = JsonSerializer.Serialize(saved, JsonOptions);
         File.WriteAllText(_path, json);
+    }
+
+    private static SavedMatch CreateSavedMatch(Match match)
+    {
+        return new SavedMatch
+        {
+            Home = match.Home.Name.ToString(),
+            Away = match.Away.Name.ToString(),
+            HomeGoals = match.Score?.HomeGoals,
+            AwayGoals = match.Score?.AwayGoals
+        };
     }
 }

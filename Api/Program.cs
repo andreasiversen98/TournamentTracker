@@ -80,6 +80,7 @@ app.MapPost("/matches", (CreateMatchRequest request) =>
         return ToHttpError(match);
     }
 
+    SaveTournament();
     return Results.NoContent();
 });
 
@@ -108,6 +109,7 @@ app.MapPost("/matches/{number}/result", (int number, RegisterResultRequest reque
         return ToHttpError(match);
     }
 
+    SaveTournament();
     return Results.NoContent();
 });
 
