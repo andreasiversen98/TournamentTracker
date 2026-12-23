@@ -8,6 +8,7 @@ public class MatchDto
     public bool IsPlayed { get; }
     public int? HomeGoals { get; }
     public int? AwayGoals { get; }
+    public int? PictureSeed { get; }
 
     public MatchDto(Match match)
     {
@@ -17,5 +18,6 @@ public class MatchDto
         IsPlayed = match.IsPlayed;
         HomeGoals = match.Score?.HomeGoals;
         AwayGoals = match.Score?.AwayGoals;
+        PictureSeed = match.Score?.PictureSeed;
     }
 }

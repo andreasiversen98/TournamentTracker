@@ -59,7 +59,7 @@ public class Tournament
         return result;
     }
 
-    public Result<Match> RegisterResult(int matchNumber, Goals homeGoals, Goals awayGoals)
+    public Result<Match> RegisterResult(int matchNumber, Goals homeGoals, Goals awayGoals, int? pictureSeed = null)
     {
         Match? match = _matches.Find(m => m.Number == matchNumber);
         if (match == null)
@@ -67,7 +67,7 @@ public class Tournament
             return Result<Match>.Fail($"Kamp nummer {matchNumber} finnes ikke.", "notfound");
         }
 
-        return match.RegisterResult(homeGoals, awayGoals);
+        return match.RegisterResult(homeGoals, awayGoals, pictureSeed);
     }
 
     public IReadOnlyList<TableRow> GetTable()

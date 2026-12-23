@@ -4,7 +4,10 @@ var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
 
 app.UseDefaultFiles();
-app.UseStaticFiles();
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = file => file.Context.Response.Headers.CacheControl = "no-cache"
+});
 
 bool isSample = args.Contains("--sample");
 var storage = new TournamentStorage(Path.Combine(app.Environment.ContentRootPath, "tournament.json"));
@@ -111,7 +114,7 @@ app.MapPost("/matches/{number}/result", (int number, RegisterResultRequest reque
         return ToHttpError(awayGoals);
     }
 
-    Result<Match> match = tournament.RegisterResult(number, homeGoals.Value!, awayGoals.Value!);
+    Result<Match> match = tournament.RegisterResult(number, homeGoals.Value!, awayGoals.Value!, request.PictureSeed);
     if (!match.IsSuccess)
     {
         return ToHttpError(match);
