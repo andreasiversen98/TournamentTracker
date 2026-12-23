@@ -44,7 +44,7 @@ public class Tournament
             return Result<Match>.Fail($"Laget {awayName.Text} er ikke med i turneringen.", "notfound");
         }
 
-        Result<Match> result = Match.Create(home, away);
+        Result<Match> result = Match.Create(_matches.Count + 1, home, away);
         if (!result.IsSuccess)
         {
             return result;
@@ -61,12 +61,12 @@ public class Tournament
 
     public Result<Match> RegisterResult(int matchNumber, Goals homeGoals, Goals awayGoals)
     {
-        if (matchNumber < 1 || matchNumber > _matches.Count)
+        Match? match = _matches.Find(m => m.Number == matchNumber);
+        if (match == null)
         {
             return Result<Match>.Fail($"Kamp nummer {matchNumber} finnes ikke.", "notfound");
         }
 
-        Match match = _matches[matchNumber - 1];
         return match.RegisterResult(homeGoals, awayGoals);
     }
 

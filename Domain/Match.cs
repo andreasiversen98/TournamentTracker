@@ -6,6 +6,7 @@ namespace Domain;
 // En ny kamp har ikke noe resultat.
 public class Match
 {
+    public int Number { get; }
     public Team Home { get; }
     public Team Away { get; }
 
@@ -13,20 +14,21 @@ public class Match
 
     public bool IsPlayed => Score != null;
 
-    private Match(Team home, Team away)
+    private Match(int number, Team home, Team away)
     {
+        Number = number;
         Home = home;
         Away = away;
     }
 
-    public static Result<Match> Create(Team home, Team away)
+    public static Result<Match> Create(int number, Team home, Team away)
     {
         if (home.Name.IsSameAs(away.Name))
         {
             return Result<Match>.Fail("Et lag kan ikke møte seg selv.");
         }
 
-        return Result<Match>.Success(new Match(home, away));
+        return Result<Match>.Success(new Match(number, home, away));
     }
 
     public Result<Match> RegisterResult(Goals homeGoals, Goals awayGoals)
