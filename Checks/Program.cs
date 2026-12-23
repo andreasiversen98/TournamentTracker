@@ -60,7 +60,7 @@ match.RegisterResult(Goals.Create(2).Value!, Goals.Create(1).Value!);
 Result<Match> secondResult = match.RegisterResult(Goals.Create(5).Value!, Goals.Create(5).Value!);
 Check("Et nytt resultat sier nei", secondResult.IsSuccess == false);
 Check("Avslaget har feilkoden conflict", secondResult.ErrorCode == "conflict");
-Check("Resultatet er fortsatt 2–1", match.Score!.Home.Number == 2 && match.Score.Away.Number == 1);
+Check("Resultatet er fortsatt 2–1", match.Score!.HomeGoals == 2 && match.Score.AwayGoals == 1);
 
 var teamTournament = new Tournament();
 teamTournament.AddTeam(MakeName("Falk"));
@@ -187,7 +187,7 @@ static void PlayMatch(Tournament tournament, string home, string away, int homeG
 
 static string GetOrder(Tournament tournament)
 {
-    return string.Join(", ", tournament.GetTable().Select(row => row.Team.Name.Text));
+    return string.Join(", ", tournament.GetTable().Select(row => row.Name));
 }
 
 static bool HasNumbers(TableRow row, int played, int wins, int draws, int losses, int goalsFor, int goalsAgainst, int points)

@@ -83,7 +83,7 @@ public class Tournament
             .OrderByDescending(row => row.Points)
             .ThenByDescending(row => row.GoalDifference)
             .ThenByDescending(row => row.GoalsFor)
-            .ThenBy(row => row.Team.Name.Text)
+            .ThenBy(row => row.Name)
             .ToList();
     }
 

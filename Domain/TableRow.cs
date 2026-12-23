@@ -9,6 +9,7 @@ public class TableRow
     public int GoalsFor { get; }
     public int GoalsAgainst { get; }
 
+    public string Name => Team.Name.Text;
     public int Played => Wins + Draws + Losses;
     public int GoalDifference => GoalsFor - GoalsAgainst;
     public int Points => Wins * 3 + Draws;
