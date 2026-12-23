@@ -35,6 +35,11 @@ class Program
                 message = AddMatch(tournament);
             }
 
+            if (pressed == ConsoleKey.D3)
+            {
+                message = RegisterResult(tournament);
+            }
+
             if (pressed == ConsoleKey.Escape)
             {
                 break;
@@ -82,6 +87,57 @@ class Program
         return $"{DescribeMatch(match.Value!)} er satt opp.";
     }
 
+    static string RegisterResult(Tournament tournament)
+    {
+        Result<int> matchNumber = ReadNumber("Kampnummer: ");
+        if (!matchNumber.IsSuccess)
+        {
+            return matchNumber.ErrorMessage!;
+        }
+
+        Result<Goals> homeGoals = ReadGoals("Hjemmemål: ");
+        if (!homeGoals.IsSuccess)
+        {
+            return homeGoals.ErrorMessage!;
+        }
+
+        Result<Goals> awayGoals = ReadGoals("Bortemål: ");
+        if (!awayGoals.IsSuccess)
+        {
+            return awayGoals.ErrorMessage!;
+        }
+
+        Result<Match> match = tournament.RegisterResult(matchNumber.Value, homeGoals.Value!, awayGoals.Value!);
+        if (!match.IsSuccess)
+        {
+            return match.ErrorMessage!;
+        }
+
+        return $"{DescribeMatch(match.Value!)} endte {DescribeScore(match.Value!)}.";
+    }
+
+    static Result<Goals> ReadGoals(string label)
+    {
+        Result<int> number = ReadNumber(label);
+        if (!number.IsSuccess)
+        {
+            return Result<Goals>.Fail(number.ErrorMessage!);
+        }
+
+        return Goals.Create(number.Value);
+    }
+
+    static Result<int> ReadNumber(string label)
+    {
+        Console.Write(label);
+        if (!int.TryParse(Console.ReadLine(), out int number))
+        {
+            return Result<int>.Fail("Du må skrive et helt tall.");
+        }
+
+        return Result<int>.Success(number);
+    }
+
     static Result<TeamName> ReadTeamName(string label)
     {
         Console.Write(label);
@@ -114,7 +170,7 @@ class Program
 
         foreach (Match match in tournament.Matches)
         {
-            Console.WriteLine($"  {match.Number}  {DescribeMatch(match)}");
+            Console.WriteLine($"  {match.Number}  {DescribeMatch(match)}  {DescribeScore(match)}");
         }
     }
 
@@ -123,11 +179,22 @@ class Program
         return $"{match.Home.Name} - {match.Away.Name}";
     }
 
+    static string DescribeScore(Match match)
+    {
+        if (match.Score == null)
+        {
+            return "(ikke spilt)";
+        }
+
+        return $"{match.Score.HomeGoals}-{match.Score.AwayGoals}";
+    }
+
     static void ShowMenu()
     {
         WriteColored("MENY", ConsoleColor.Green);
         Console.WriteLine("  [1]   Legg til lag");
         Console.WriteLine("  [2]   Sett opp kamp");
+        Console.WriteLine("  [3]   Registrer resultat");
         Console.WriteLine("  [Esc] Avslutt");
     }
 
