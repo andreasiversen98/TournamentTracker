@@ -62,6 +62,85 @@ Check("Et nytt resultat sier nei", secondResult.IsSuccess == false);
 Check("Avslaget har feilkoden conflict", secondResult.ErrorCode == "conflict");
 Check("Resultatet er fortsatt 2–1", match.Score!.Home.Number == 2 && match.Score.Away.Number == 1);
 
+var teamTournament = new Tournament();
+teamTournament.AddTeam(MakeName("Falk"));
+Result<Team> sameName = teamTournament.AddTeam(MakeName("falk"));
+Check("Lagnavn i bruk gir conflict", sameName.ErrorCode == "conflict");
+Check("Laget med opptatt navn ble ikke lagt til", teamTournament.Teams.Count == 1);
+
+Tournament startedTournament = MakeTournament("Falk", "Elg");
+startedTournament.AddMatch(MakeName("Falk"), MakeName("Elg"));
+Result<Team> lateTeam = startedTournament.AddTeam(MakeName("Ulv"));
+Check("Nytt lag etter første kamp gir conflict", lateTeam.ErrorCode == "conflict");
+Check("Det sene laget ble ikke lagt til", startedTournament.Teams.Count == 2);
+
+Tournament matchTournament = MakeTournament("Falk", "Elg", "Ulv");
+Result<Match> unknownHome = matchTournament.AddMatch(MakeName("Rev"), MakeName("Falk"));
+Check("Ukjent hjemmelag gir notfound", unknownHome.ErrorCode == "notfound");
+
+Result<Match> unknownAway = matchTournament.AddMatch(MakeName("Falk"), MakeName("Rev"));
+Check("Ukjent bortelag gir notfound", unknownAway.ErrorCode == "notfound");
+
+Result<Match> againstItself = matchTournament.AddMatch(MakeName("Falk"), MakeName("Falk"));
+Check("Lag mot seg selv i turneringen gir invalid", againstItself.ErrorCode == "invalid");
+Check("Avviste kamper ble ikke lagt til", matchTournament.Matches.Count == 0);
+
+Result<Match> firstMatch = matchTournament.AddMatch(MakeName("Falk"), MakeName("Elg"));
+Check("Første kamp får nummer 1", firstMatch.Value?.Number == 1);
+
+Result<Match> sameMatch = matchTournament.AddMatch(MakeName("Falk"), MakeName("Elg"));
+Check("Falk – Elg to ganger gir conflict", sameMatch.ErrorCode == "conflict");
+
+Result<Match> reversedMatch = matchTournament.AddMatch(MakeName("Elg"), MakeName("Falk"));
+Check("Elg – Falk etter Falk – Elg gir conflict", reversedMatch.ErrorCode == "conflict");
+
+Result<Match> nextMatch = matchTournament.AddMatch(MakeName("Ulv"), MakeName("Falk"));
+Check("Avslag bruker ikke opp kampnummer", nextMatch.Value?.Number == 2);
+
+Tournament resultTournament = MakeTournament("Falk", "Elg");
+resultTournament.AddMatch(MakeName("Falk"), MakeName("Elg"));
+Result<Match> unknownMatch = resultTournament.RegisterResult(9, MakeGoals(2), MakeGoals(1));
+Check("Ukjent kampnummer gir notfound", unknownMatch.ErrorCode == "notfound");
+
+Result<Match> registered = resultTournament.RegisterResult(1, MakeGoals(2), MakeGoals(1));
+Check("Resultat på kamp 1 sier ja", registered.IsSuccess == true);
+Check("Kamp 1 i turneringen er spilt", resultTournament.Matches[0].IsPlayed == true);
+
+Result<Match> registeredAgain = resultTournament.RegisterResult(1, MakeGoals(5), MakeGoals(5));
+Check("Nytt resultat på kamp 1 gir conflict", registeredAgain.ErrorCode == "conflict");
+
+Tournament lockedTournament = MakeTournament("Falk", "Elg");
+try
+{
+    ((IList<Team>)lockedTournament.Teams).Clear();
+}
+catch (NotSupportedException)
+{
+}
+Check("Lagene er med etter forsøk på å tømme lista", lockedTournament.Teams.Count == 2);
+
+static TeamName MakeName(string teamName)
+{
+    return TeamName.Create(teamName).Value!;
+}
+
+static Goals MakeGoals(int number)
+{
+    return Goals.Create(number).Value!;
+}
+
+static Tournament MakeTournament(params string[] teamNames)
+{
+    var tournament = new Tournament();
+
+    foreach (string teamName in teamNames)
+    {
+        tournament.AddTeam(MakeName(teamName));
+    }
+
+    return tournament;
+}
+
 static Team MakeTeam(string teamName)
 {
     return new Team(TeamName.Create(teamName).Value!);
