@@ -1,4 +1,5 @@
 const maxAttempts = 400;
+const stepLength = 1 / 60;
 
 function createMissingPictures() {
    for (const match of model.data.matches) {
@@ -9,15 +10,15 @@ function createMissingPictures() {
 }
 
 function createPicture(match) {
-   const seed = findSeed(match);
+   const seed = match.pictureSeed ?? findSeed(match);
    if (seed === null) return "";
    const simulation = new MatchSimulation(createRandom(seed));
    const styles = [getTeamStyle(match.home), getTeamStyle(match.away)];
    const drawing = new MatchDrawing(document.createElement("canvas"), simulation, styles);
    simulation.onGoal = (side, point) => drawing.addRings(side, point);
    while (!simulation.isFinished) {
-      simulation.step(0.02);
-      drawing.update(0.02);
+      simulation.step(stepLength);
+      drawing.update(stepLength);
    }
    return drawing.getPicture();
 }
@@ -25,12 +26,20 @@ function createPicture(match) {
 function findSeed(match) {
    for (let attempt = 0; attempt < maxAttempts; attempt++) {
       const seed = match.number * maxAttempts + attempt;
-      const simulation = new MatchSimulation(createRandom(seed));
-      while (!simulation.isFinished) simulation.step(0.02);
-      const [homeGoals, awayGoals] = simulation.goals;
+      const [homeGoals, awayGoals] = simulateGoals(seed);
       if (homeGoals === match.homeGoals && awayGoals === match.awayGoals) return seed;
    }
    return null;
+}
+
+function chooseSeed() {
+   return Math.floor(Math.random() * 2 ** 31);
+}
+
+function simulateGoals(seed) {
+   const simulation = new MatchSimulation(createRandom(seed));
+   while (!simulation.isFinished) simulation.step(stepLength);
+   return simulation.goals;
 }
 
 function createRandom(seed) {

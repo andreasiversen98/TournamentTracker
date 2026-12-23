@@ -8,10 +8,11 @@ function prepareMatch() {
    const canvas = document.getElementById("arenaCanvas");
    if (!canvas) return;
    const match = getSelectedMatch();
-   const simulation = new MatchSimulation();
+   const seed = chooseSeed();
+   const simulation = new MatchSimulation(createRandom(seed));
    const drawing = new MatchDrawing(canvas, simulation, [getTeamStyle(match.home), getTeamStyle(match.away)]);
    simulation.onGoal = (side, point) => showGoal(side, point);
-   currentMatch = { match, simulation, drawing, isPaused: false, lastTime: 0 };
+   currentMatch = { match, seed, simulation, drawing, isPaused: false, lastTime: 0, unusedTime: 0 };
    drawing.draw();
 }
 
@@ -29,13 +30,20 @@ function startClock(time) {
 
 function showFrame(time) {
    if (!model.viewState.arena.isPlaying || currentMatch.isPaused) return;
-   const seconds = Math.min(0.04, (time - currentMatch.lastTime) / 1000);
+   currentMatch.unusedTime += Math.min(0.1, (time - currentMatch.lastTime) / 1000);
    currentMatch.lastTime = time;
-   currentMatch.simulation.step(seconds);
-   currentMatch.drawing.update(seconds);
+   while (currentMatch.unusedTime >= stepLength && !currentMatch.simulation.isFinished) {
+      stepMatch();
+      currentMatch.unusedTime -= stepLength;
+   }
    currentMatch.drawing.draw();
    if (currentMatch.simulation.isFinished) endMatch();
    else requestAnimationFrame(showFrame);
+}
+
+function stepMatch() {
+   currentMatch.simulation.step(stepLength);
+   currentMatch.drawing.update(stepLength);
 }
 
 function showGoal(side, point) {
@@ -61,20 +69,17 @@ function togglePause() {
 
 function skipToEnd() {
    if (!model.viewState.arena.isPlaying) return;
-   while (!currentMatch.simulation.isFinished) {
-      currentMatch.simulation.step(0.02);
-      currentMatch.drawing.update(0.02);
-   }
+   while (!currentMatch.simulation.isFinished) stepMatch();
    endMatch();
 }
 
 async function endMatch() {
-   const { match, simulation, drawing } = currentMatch;
+   const { match, seed, simulation, drawing } = currentMatch;
    const arena = model.viewState.arena;
    const [homeGoals, awayGoals] = simulation.goals;
    arena.isPlaying = false;
    try {
-      await postResult(match.number, homeGoals, awayGoals);
+      await postResult(match.number, homeGoals, awayGoals, seed);
       model.data.pictures[match.number] = drawing.getPicture();
       arena.message = "Kampen er slutt";
    } catch (error) {
