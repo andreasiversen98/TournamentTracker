@@ -1,0 +1,378 @@
+:root {
+   --night: #0b0915;
+   --stage: #151126;
+   --light: #f1effa;
+   --muted: #a29dbd;
+   --line: #373052;
+}
+
+*,
+*::before,
+*::after {
+   box-sizing: border-box;
+   margin: 0;
+   padding: 0;
+}
+
+body {
+   font-family: "Familjen Grotesk", system-ui, sans-serif;
+   font-size: 1.125rem;
+   line-height: 1.5;
+   color: var(--light);
+   background-color: var(--night);
+}
+
+h1,
+h2 {
+   font-weight: 400;
+   line-height: 1.1;
+}
+
+button {
+   font: inherit;
+   color: inherit;
+   cursor: pointer;
+}
+
+a {
+   color: inherit;
+   text-decoration: none;
+}
+
+a:focus-visible,
+button:focus-visible {
+   outline: 3px solid var(--light);
+   outline-offset: 4px;
+}
+
+img,
+canvas {
+   display: block;
+   width: 100%;
+}
+
+.home-header,
+.team-lineup,
+.arena-teams,
+.arena-controls,
+.section {
+   max-width: 88rem;
+   margin-inline: auto;
+   width: 100%;
+   padding-inline: clamp(1rem, 4vw, 3rem);
+}
+
+.team-icon {
+   width: 0.95em;
+   height: 0.95em;
+   vertical-align: -0.1em;
+}
+
+.team-logo {
+   flex-shrink: 0;
+   fill: none;
+   overflow: visible;
+}
+
+.team-logo > * {
+   stroke-width: 1.25;
+   vector-effect: non-scaling-stroke;
+}
+
+.arena-team .team-logo {
+   width: 0.9em;
+   height: 0.9em;
+}
+
+.home-intro {
+   display: flex;
+   flex-direction: column;
+}
+
+.home-header {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: flex-end;
+   justify-content: space-between;
+   gap: 1.5rem 3rem;
+   padding-block: 5vh 0;
+}
+
+.home-header h1 {
+   font-size: clamp(3rem, min(9vw, 11vh), 9rem);
+   line-height: 0.95;
+   letter-spacing: -0.04em;
+}
+
+.home-description {
+   margin-top: 2vh;
+   color: var(--muted);
+   font-size: 1.25rem;
+   line-height: 1.4;
+}
+
+.home-status {
+   display: flex;
+   flex-direction: column;
+   align-items: flex-start;
+   gap: 0.9rem;
+}
+
+.home-status p {
+   color: var(--muted);
+}
+
+.team-lineup {
+   display: grid;
+   grid-template-columns: repeat(auto-fit, minmax(min(9rem, 40%), 1fr));
+   gap: 2rem;
+   padding-block: 5vh 0;
+   list-style: none;
+}
+
+.team-lineup li {
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   gap: 1.75vh;
+   min-width: 0;
+   overflow-wrap: anywhere;
+   font-size: 1.5rem;
+   line-height: 1.2;
+}
+
+.team-lineup .team-logo {
+   width: 100%;
+   max-width: clamp(6rem, 45vh - 14rem, 18rem);
+}
+
+.arena-teams {
+   display: grid;
+   grid-template-columns: 1fr auto 1fr;
+   align-items: center;
+   gap: 1.5rem;
+   padding-block: 1.5rem 1.25rem;
+   font-size: clamp(1.75rem, 6vw, 5rem);
+   font-weight: 400;
+   line-height: 1.1;
+}
+
+.arena-team {
+   display: flex;
+   align-items: center;
+   gap: 0.3em;
+   min-width: 0;
+   overflow-wrap: anywhere;
+   font-size: inherit;
+   letter-spacing: -0.03em;
+}
+
+.arena-team-away {
+   justify-content: flex-end;
+   text-align: right;
+}
+
+.arena-score {
+   font-variant-numeric: tabular-nums;
+   white-space: nowrap;
+}
+
+.arena-stage {
+   position: relative;
+   background-color: var(--stage);
+}
+
+.arena-flash {
+   position: absolute;
+   inset: 0;
+   opacity: 0;
+   pointer-events: none;
+}
+
+.arena-picture {
+   width: min(100%, 200vh - 29rem);
+   min-width: min(100%, 40rem);
+   margin-inline: auto;
+   aspect-ratio: 2 / 1;
+}
+
+.arena-controls {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   gap: 0.75rem 1rem;
+   min-height: 3rem;
+   margin-top: 1.25rem;
+}
+
+.arena-message {
+   color: var(--muted);
+}
+
+.button {
+   display: inline-block;
+   padding: 0.6rem 1.4rem;
+   border: 1px solid var(--light);
+   background-color: transparent;
+   color: var(--light);
+   transition: background-color 0.2s, color 0.2s;
+}
+
+.button:hover {
+   background-color: var(--light);
+   color: var(--night);
+}
+
+.button-quiet {
+   border-color: transparent;
+   color: var(--muted);
+}
+
+.button-quiet:hover {
+   background-color: transparent;
+   color: var(--light);
+}
+
+.section {
+   padding-top: 6rem;
+}
+
+.home-intro + main .section:first-child {
+   padding-top: 5vh;
+}
+
+.section:last-child {
+   padding-bottom: 6rem;
+}
+
+.section h2 {
+   margin-bottom: 1rem;
+   font-size: 1.5rem;
+}
+
+.gallery {
+   display: grid;
+   grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr));
+   gap: 2.5rem 2rem;
+}
+
+.frame {
+   display: block;
+}
+
+.frame img,
+.frame-empty {
+   aspect-ratio: 2 / 1;
+   outline: 1px solid transparent;
+   outline-offset: 6px;
+   transition: outline-color 0.2s, border-color 0.2s;
+}
+
+.frame-empty {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   padding-inline: 12%;
+   border: 1px solid var(--line);
+}
+
+.frame-empty .team-logo {
+   width: 24%;
+}
+
+.frame:hover .frame-empty {
+   border-color: var(--light);
+}
+
+.frame:hover img {
+   outline-color: var(--light);
+}
+
+.frame-caption {
+   display: flex;
+   justify-content: space-between;
+   gap: 1rem;
+   margin-top: 0.9rem;
+   color: var(--muted);
+}
+
+.frame-caption span:first-child,
+.frame-result {
+   color: var(--light);
+}
+
+.standings {
+   width: 100%;
+   border-collapse: collapse;
+   font-variant-numeric: tabular-nums;
+}
+
+.standings th,
+.standings td {
+   padding: 0.8rem 0.5rem;
+   border-bottom: 1px solid var(--line);
+   text-align: right;
+}
+
+.standings th:first-child {
+   padding-left: 0;
+   text-align: left;
+}
+
+.standings thead th {
+   color: var(--muted);
+   font-size: 1rem;
+   font-weight: 400;
+}
+
+.standings tbody th {
+   font-size: 1.25rem;
+   font-weight: 400;
+}
+
+.standings tbody td {
+   color: var(--muted);
+}
+
+.standings .team-icon {
+   margin-right: 0.35rem;
+}
+
+.standings abbr {
+   text-decoration: none;
+}
+
+.standings tbody .points {
+   color: var(--light);
+   font-size: 1.25rem;
+}
+
+@media (min-width: 76rem) {
+   .home-intro {
+      --picture-height: calc((min(100vw, 88rem) - 10rem) / 6);
+      min-height: calc(95vh - 7rem - var(--picture-height));
+   }
+
+   .team-lineup {
+      margin-block: auto;
+   }
+}
+
+@media (max-width: 40rem) {
+   .arena-teams {
+      gap: 0.75rem;
+   }
+
+   .section {
+      padding-top: 3.5rem;
+   }
+
+   .standings th,
+   .standings td {
+      padding-inline: 0.25rem;
+   }
+
+   .standings tbody th {
+      font-size: 1.15rem;
+   }
+}
