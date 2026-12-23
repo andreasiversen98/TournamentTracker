@@ -45,6 +45,11 @@ class Program
                 message = SimulateMatch(tournament);
             }
 
+            if (pressed == ConsoleKey.D5)
+            {
+                ShowTable(tournament);
+            }
+
             if (pressed == ConsoleKey.Escape)
             {
                 break;
@@ -238,6 +243,42 @@ class Program
         return $"{match.Score.HomeGoals,2} - {match.Score.AwayGoals,-2}";
     }
 
+    static void ShowTable(Tournament tournament)
+    {
+        Console.Clear();
+        WriteColored("=== TABELL ===", ConsoleColor.Magenta);
+        Console.WriteLine();
+
+        if (tournament.Teams.Count == 0)
+        {
+            Console.WriteLine("  Ingen lag er lagt til ennå.");
+        }
+        else
+        {
+            ShowRows(tournament);
+        }
+
+        Console.WriteLine();
+        Console.WriteLine("Trykk en tast for å gå tilbake.");
+        Console.ReadKey(true);
+    }
+
+    static void ShowRows(Tournament tournament)
+    {
+        int nameWidth = Math.Max(GetNameWidth(tournament), "Lag".Length);
+        string teamHeader = "Lag".PadRight(nameWidth);
+        WriteColored($"     {teamHeader}   K   S   U   T     Mål   P", ConsoleColor.Green);
+
+        int place = 1;
+        foreach (TableRow row in tournament.GetTable())
+        {
+            string teamName = row.Name.PadRight(nameWidth);
+            string goals = $"{row.GoalsFor}-{row.GoalsAgainst}";
+            Console.WriteLine($"{place,3}  {teamName} {row.Played,3} {row.Wins,3} {row.Draws,3} {row.Losses,3} {goals,7} {row.Points,3}");
+            place++;
+        }
+    }
+
     static void ShowMenu()
     {
         WriteColored("MENY", ConsoleColor.Green);
@@ -245,6 +286,7 @@ class Program
         Console.WriteLine("  [2]   Sett opp kamp");
         Console.WriteLine("  [3]   Registrer resultat");
         Console.WriteLine("  [4]   Simuler kamp");
+        Console.WriteLine("  [5]   Se tabellen");
         Console.WriteLine("  [Esc] Avslutt");
     }
 
