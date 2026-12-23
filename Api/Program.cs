@@ -3,7 +3,12 @@ using Domain;
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
 
-var tournament = new Tournament();
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
+Tournament tournament = args.Contains("--sample")
+    ? SampleTournament.Create()
+    : new Tournament();
 
 app.MapGet("/teams", () =>
 {
