@@ -119,6 +119,44 @@ catch (NotSupportedException)
 }
 Check("Lagene er med etter forsøk på å tømme lista", lockedTournament.Teams.Count == 2);
 
+Tournament roundRobinTournament = MakeTournament("Falk", "Elg", "Ulv", "Rev");
+Check("Tabellen er alfabetisk før første kamp", GetOrder(roundRobinTournament) == "Elg, Falk, Rev, Ulv");
+Check("Lag uten kamper har spilt 0", roundRobinTournament.GetTable().All(row => row.Played == 0));
+
+PlayMatch(roundRobinTournament, "Falk", "Elg", 2, 1);
+PlayMatch(roundRobinTournament, "Ulv", "Rev", 0, 0);
+PlayMatch(roundRobinTournament, "Falk", "Ulv", 1, 1);
+PlayMatch(roundRobinTournament, "Elg", "Rev", 3, 0);
+PlayMatch(roundRobinTournament, "Rev", "Falk", 1, 0);
+PlayMatch(roundRobinTournament, "Elg", "Ulv", 2, 2);
+
+IReadOnlyList<TableRow> table = roundRobinTournament.GetTable();
+Check("Rekkefølgen stemmer med fasiten", GetOrder(roundRobinTournament) == "Elg, Falk, Rev, Ulv");
+Check("Raden til Elg stemmer", HasNumbers(table[0], 3, 1, 1, 1, 6, 4, 4));
+Check("Raden til Falk stemmer", HasNumbers(table[1], 3, 1, 1, 1, 3, 3, 4));
+Check("Raden til Rev stemmer", HasNumbers(table[2], 3, 1, 1, 1, 1, 3, 4));
+Check("Raden til Ulv stemmer", HasNumbers(table[3], 3, 0, 3, 0, 3, 3, 3));
+
+Tournament pointsTournament = MakeTournament("Falk", "Elg", "Ulv", "Rev");
+PlayMatch(pointsTournament, "Ulv", "Rev", 1, 0);
+PlayMatch(pointsTournament, "Ulv", "Elg", 1, 0);
+PlayMatch(pointsTournament, "Falk", "Rev", 5, 0);
+Check("Poeng går foran målforskjell", GetOrder(pointsTournament) == "Ulv, Falk, Elg, Rev");
+
+Tournament differenceTournament = MakeTournament("Falk", "Elg", "Ulv", "Rev");
+PlayMatch(differenceTournament, "Ulv", "Rev", 2, 0);
+PlayMatch(differenceTournament, "Falk", "Elg", 3, 2);
+Check("Målforskjell går foran scorede mål", GetOrder(differenceTournament) == "Ulv, Falk, Elg, Rev");
+
+Tournament goalsTournament = MakeTournament("Falk", "Elg", "Ulv", "Rev");
+PlayMatch(goalsTournament, "Ulv", "Rev", 3, 2);
+PlayMatch(goalsTournament, "Elg", "Falk", 1, 0);
+Check("Scorede mål går foran navn", GetOrder(goalsTournament) == "Ulv, Elg, Rev, Falk");
+
+Tournament unplayedTournament = MakeTournament("Falk", "Elg");
+unplayedTournament.AddMatch(MakeName("Falk"), MakeName("Elg"));
+Check("Kamp uten resultat teller ikke", unplayedTournament.GetTable().All(row => row.Played == 0));
+
 static TeamName MakeName(string teamName)
 {
     return TeamName.Create(teamName).Value!;
@@ -139,6 +177,28 @@ static Tournament MakeTournament(params string[] teamNames)
     }
 
     return tournament;
+}
+
+static void PlayMatch(Tournament tournament, string home, string away, int homeGoals, int awayGoals)
+{
+    Match match = tournament.AddMatch(MakeName(home), MakeName(away)).Value!;
+    tournament.RegisterResult(match.Number, MakeGoals(homeGoals), MakeGoals(awayGoals));
+}
+
+static string GetOrder(Tournament tournament)
+{
+    return string.Join(", ", tournament.GetTable().Select(row => row.Team.Name.Text));
+}
+
+static bool HasNumbers(TableRow row, int played, int wins, int draws, int losses, int goalsFor, int goalsAgainst, int points)
+{
+    return row.Played == played
+        && row.Wins == wins
+        && row.Draws == draws
+        && row.Losses == losses
+        && row.GoalsFor == goalsFor
+        && row.GoalsAgainst == goalsAgainst
+        && row.Points == points;
 }
 
 static Team MakeTeam(string teamName)
