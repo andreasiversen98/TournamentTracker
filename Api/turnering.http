@@ -44,3 +44,61 @@ Content-Type: application/json
 
 ### Hent lagene: 200 med Falk og Elg
 GET {{host}}/teams
+
+### Hent kampene før noen er satt opp: 200 med tom liste
+GET {{host}}/matches
+
+### Falk kan ikke møte seg selv: 400
+POST {{host}}/matches
+Content-Type: application/json
+
+{
+  "home": "Falk",
+  "away": "Falk"
+}
+
+### Ulv er ikke med i turneringen: 404
+POST {{host}}/matches
+Content-Type: application/json
+
+{
+  "home": "Falk",
+  "away": "Ulv"
+}
+
+### Mangler bortelag: 400
+POST {{host}}/matches
+Content-Type: application/json
+
+{
+  "home": "Falk"
+}
+
+### Sett opp Falk mot Elg: 204
+POST {{host}}/matches
+Content-Type: application/json
+
+{
+  "home": "Falk",
+  "away": "Elg"
+}
+
+### Elg mot Falk er samme oppgjør: 409
+POST {{host}}/matches
+Content-Type: application/json
+
+{
+  "home": "Elg",
+  "away": "Falk"
+}
+
+### Ingen nye lag etter første kamp: 409
+POST {{host}}/teams
+Content-Type: application/json
+
+{
+  "name": "Ulv"
+}
+
+### Hent kampene: 200 med Falk mot Elg, ikke spilt
+GET {{host}}/matches
