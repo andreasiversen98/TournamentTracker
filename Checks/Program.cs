@@ -23,6 +23,13 @@ Check("Navn med bare mellomrom sier nei", onlySpaces.IsSuccess == false);
 Result<TeamName> noName = TeamName.Create(null);
 Check("null sier nei", noName.IsSuccess == false);
 
+Result<TeamName> onlyDigits = TeamName.Create("123");
+Check("Navn med bare tall sier nei", onlyDigits.IsSuccess == false);
+Check("Navn med bare tall gir invalid", onlyDigits.ErrorCode == "invalid");
+
+Result<TeamName> lettersAndDigits = TeamName.Create("Gaupe 07");
+Check("Navn med bokstaver og tall sier ja", lettersAndDigits.IsSuccess == true);
+
 Result<TeamName> name = TeamName.Create("Falk");
 var team = new Team(name.Value!);
 Check("Laget har navnet det ble laget med", team.Name.Text == "Falk");

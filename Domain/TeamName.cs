@@ -30,6 +30,11 @@ public class TeamName
             return Result<TeamName>.Fail("Lagnavnet kan ha høyst 30 tegn.");
         }
 
+        if (trimmed.All(char.IsDigit))
+        {
+            return Result<TeamName>.Fail("Lagnavnet kan ikke bestå av bare tall.");
+        }
+
         return Result<TeamName>.Success(new TeamName(trimmed));
     }
 
