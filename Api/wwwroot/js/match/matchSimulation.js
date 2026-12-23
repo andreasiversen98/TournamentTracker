@@ -5,7 +5,8 @@ const matchLength = 30;
 const startPositions = [[166, 240], [265, 100], [265, 380], [395, 240], [490, 120], [490, 360]];
 
 class MatchSimulation {
-   constructor() {
+   constructor(random = Math.random) {
+      this.random = random;
       this.time = 0;
       this.goals = [0, 0];
       this.pause = 0;
@@ -16,7 +17,7 @@ class MatchSimulation {
       this.onMoveEnd = () => {};
       this.createPlayers(0);
       this.createPlayers(1);
-      this.giveBall(Math.random() < 0.5 ? 0 : 1);
+      this.giveBall(this.random() < 0.5 ? 0 : 1);
       this.ball = { x: this.owner.x, y: this.owner.y };
    }
 
@@ -24,7 +25,7 @@ class MatchSimulation {
       for (const [x, y] of startPositions) {
          const homeX = side === 0 ? x : arenaWidth - x;
          const isKeeper = x === startPositions[0][0];
-         this.players.push({ side, isKeeper, homeX, homeY: y, x: homeX, y, angle: Math.random() * 6 });
+         this.players.push({ side, isKeeper, homeX, homeY: y, x: homeX, y, angle: this.random() * 6 });
       }
    }
 
@@ -79,12 +80,12 @@ class MatchSimulation {
    sendBall() {
       const goalX = this.side === 0 ? arenaWidth - goalEdge : goalEdge;
       const isNearGoal = Math.abs(goalX - this.owner.x) < 460;
-      const isShot = !this.owner.isKeeper && isNearGoal && Math.random() < 0.6;
-      const target = isShot ? { x: goalX, y: arenaHeight / 2 + (Math.random() - 0.5) * 160 } : this.choosePlayer();
+      const isShot = !this.owner.isKeeper && isNearGoal && this.random() < 0.6;
+      const target = isShot ? { x: goalX, y: arenaHeight / 2 + (this.random() - 0.5) * 160 } : this.choosePlayer();
       const start = { x: this.ball.x, y: this.ball.y };
       const bend = {
-         x: (start.x + target.x) / 2 + (Math.random() - 0.5) * 300,
-         y: (start.y + target.y) / 2 + (Math.random() - 0.5) * 300,
+         x: (start.x + target.x) / 2 + (this.random() - 0.5) * 300,
+         y: (start.y + target.y) / 2 + (this.random() - 0.5) * 300,
       };
       const distance = Math.hypot(target.x - start.x, target.y - start.y);
       const duration = Math.max(0.3, distance / (isShot ? 640 : 420));
@@ -93,10 +94,10 @@ class MatchSimulation {
    }
 
    choosePlayer() {
-      const isStolen = Math.random() < 0.2;
+      const isStolen = this.random() < 0.2;
       const side = isStolen ? 1 - this.side : this.side;
       const choices = this.players.filter((player) => player.side === side && player !== this.owner && !player.isKeeper);
-      return choices[Math.floor(Math.random() * choices.length)];
+      return choices[Math.floor(this.random() * choices.length)];
    }
 
    flyBall(seconds) {
@@ -116,8 +117,8 @@ class MatchSimulation {
       if (!move.isShot) {
          this.owner = move.target;
          this.side = move.target.side;
-         this.wait = 0.2 + Math.random() * 0.45;
-      } else if (Math.random() < 0.55) {
+         this.wait = 0.2 + this.random() * 0.45;
+      } else if (this.random() < 0.55) {
          this.goals[this.side]++;
          this.pause = 1.3;
          this.onGoal(this.side, move.target);
