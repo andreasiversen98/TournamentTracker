@@ -16,6 +16,8 @@ class Program
             Console.WriteLine();
             ShowTeams(tournament);
             Console.WriteLine();
+            ShowMatches(tournament);
+            Console.WriteLine();
             ShowMenu();
             Console.WriteLine();
             WriteColored(message, ConsoleColor.Yellow);
@@ -28,6 +30,11 @@ class Program
                 message = AddTeam(tournament);
             }
 
+            if (pressed == ConsoleKey.D2)
+            {
+                message = AddMatch(tournament);
+            }
+
             if (pressed == ConsoleKey.Escape)
             {
                 break;
@@ -37,8 +44,7 @@ class Program
 
     static string AddTeam(Tournament tournament)
     {
-        Console.Write("Lagnavn: ");
-        Result<TeamName> name = TeamName.Create(Console.ReadLine());
+        Result<TeamName> name = ReadTeamName("Lagnavn: ");
         if (!name.IsSuccess)
         {
             return name.ErrorMessage!;
@@ -51,6 +57,35 @@ class Program
         }
 
         return $"{name.Value} er lagt til.";
+    }
+
+    static string AddMatch(Tournament tournament)
+    {
+        Result<TeamName> homeName = ReadTeamName("Hjemmelag: ");
+        if (!homeName.IsSuccess)
+        {
+            return homeName.ErrorMessage!;
+        }
+
+        Result<TeamName> awayName = ReadTeamName("Bortelag: ");
+        if (!awayName.IsSuccess)
+        {
+            return awayName.ErrorMessage!;
+        }
+
+        Result<Match> match = tournament.AddMatch(homeName.Value!, awayName.Value!);
+        if (!match.IsSuccess)
+        {
+            return match.ErrorMessage!;
+        }
+
+        return $"{DescribeMatch(match.Value!)} er satt opp.";
+    }
+
+    static Result<TeamName> ReadTeamName(string label)
+    {
+        Console.Write(label);
+        return TeamName.Create(Console.ReadLine());
     }
 
     static void ShowTeams(Tournament tournament)
@@ -68,10 +103,31 @@ class Program
         }
     }
 
+    static void ShowMatches(Tournament tournament)
+    {
+        WriteColored($"KAMPER ({tournament.Matches.Count})", ConsoleColor.Green);
+
+        if (tournament.Matches.Count == 0)
+        {
+            Console.WriteLine("  Ingen kamper er satt opp ennå.");
+        }
+
+        foreach (Match match in tournament.Matches)
+        {
+            Console.WriteLine($"  {match.Number}  {DescribeMatch(match)}");
+        }
+    }
+
+    static string DescribeMatch(Match match)
+    {
+        return $"{match.Home.Name} - {match.Away.Name}";
+    }
+
     static void ShowMenu()
     {
         WriteColored("MENY", ConsoleColor.Green);
         Console.WriteLine("  [1]   Legg til lag");
+        Console.WriteLine("  [2]   Sett opp kamp");
         Console.WriteLine("  [Esc] Avslutt");
     }
 
