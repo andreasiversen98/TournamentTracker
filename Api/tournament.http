@@ -35,6 +35,22 @@ Content-Type: application/json
   "name": "F"
 }
 
+### 31 tegn er for langt: 400
+POST {{host}}/teams
+Content-Type: application/json
+
+{
+  "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+}
+
+### Bare tall er ikke et gyldig navn: 400
+POST {{host}}/teams
+Content-Type: application/json
+
+{
+  "name": "123"
+}
+
 ### Mangler navn: 400
 POST {{host}}/teams
 Content-Type: application/json
@@ -42,7 +58,15 @@ Content-Type: application/json
 {
 }
 
-### Hent lagene: 200 med Falk og Elg
+### Bokstaver og tall er et gyldig navn: 204
+POST {{host}}/teams
+Content-Type: application/json
+
+{
+  "name": "Gaupe 07"
+}
+
+### Hent lagene: 200 med Falk, Elg og Gaupe 07
 GET {{host}}/teams
 
 ### Hent kampene før noen er satt opp: 200 med tom liste
@@ -64,6 +88,23 @@ Content-Type: application/json
 {
   "home": "Falk",
   "away": "Ulv"
+}
+
+### Ukjent hjemmelag: 404
+POST {{host}}/matches
+Content-Type: application/json
+
+{
+  "home": "Ulv",
+  "away": "Falk"
+}
+
+### Mangler hjemmelag: 400
+POST {{host}}/matches
+Content-Type: application/json
+
+{
+  "away": "Elg"
 }
 
 ### Mangler bortelag: 400
@@ -110,12 +151,29 @@ Content-Type: application/json
 {
 }
 
+### Mangler hjemmemål: 400
+POST {{host}}/matches/1/result
+Content-Type: application/json
+
+{
+  "awayGoals": 1
+}
+
 ### Mangler bortemål: 400
 POST {{host}}/matches/1/result
 Content-Type: application/json
 
 {
   "homeGoals": 2
+}
+
+### Mål må være tall: 400
+POST {{host}}/matches/1/result
+Content-Type: application/json
+
+{
+  "homeGoals": "to",
+  "awayGoals": 1
 }
 
 ### 100 mål er for mange: 400
