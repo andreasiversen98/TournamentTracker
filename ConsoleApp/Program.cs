@@ -113,7 +113,8 @@ class Program
             return match.ErrorMessage!;
         }
 
-        return $"{DescribeMatch(match.Value!)} endte {DescribeScore(match.Value!)}.";
+        Score score = match.Value!.Score!;
+        return $"{DescribeMatch(match.Value!)} endte {score.HomeGoals}-{score.AwayGoals}.";
     }
 
     static Result<Goals> ReadGoals(string label)
@@ -166,12 +167,23 @@ class Program
         if (tournament.Matches.Count == 0)
         {
             Console.WriteLine("  Ingen kamper er satt opp ennå.");
+            return;
         }
+
+        int nameWidth = GetNameWidth(tournament);
 
         foreach (Match match in tournament.Matches)
         {
-            Console.WriteLine($"  {match.Number}  {DescribeMatch(match)}  {DescribeScore(match)}");
+            string homeName = match.Home.Name.ToString().PadRight(nameWidth);
+            string awayName = match.Away.Name.ToString().PadRight(nameWidth);
+            string status = match.IsPlayed ? "" : "(ikke spilt)";
+            Console.WriteLine($"{match.Number,3}  {homeName}  {DescribeScore(match)}  {awayName}  {status}");
         }
+    }
+
+    static int GetNameWidth(Tournament tournament)
+    {
+        return tournament.Teams.Max(team => team.Name.ToString().Length);
     }
 
     static string DescribeMatch(Match match)
@@ -183,10 +195,10 @@ class Program
     {
         if (match.Score == null)
         {
-            return "(ikke spilt)";
+            return "   -   ";
         }
 
-        return $"{match.Score.HomeGoals}-{match.Score.AwayGoals}";
+        return $"{match.Score.HomeGoals,2} - {match.Score.AwayGoals,-2}";
     }
 
     static void ShowMenu()
