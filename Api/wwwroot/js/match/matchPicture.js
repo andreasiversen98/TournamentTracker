@@ -24,7 +24,7 @@ function createPicture(match) {
 
 function findSeed(match) {
    for (let attempt = 0; attempt < maxAttempts; attempt++) {
-      const seed = match.number * maxAttempts + attempt;
+      const seed = Math.floor(Math.random() * 1000000000);
       const simulation = new MatchSimulation(createRandom(seed));
       while (!simulation.isFinished) simulation.step(0.02);
       const [homeGoals, awayGoals] = simulation.goals;
