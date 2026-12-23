@@ -165,3 +165,6 @@ Content-Type: application/json
 
 ### Hent kampene: 200 med Falk mot Elg, 2-1
 GET {{host}}/matches
+
+### Hent tabellen: 200 med Falk først med 3 poeng
+GET {{host}}/table

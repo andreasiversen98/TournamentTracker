@@ -95,6 +95,17 @@ app.MapPost("/matches/{number}/result", (int number, RegisterResultRequest reque
     return Results.NoContent();
 });
 
+app.MapGet("/table", () =>
+{
+    var rows = new List<TableRowDto>();
+    foreach (TableRow row in tournament.GetTable())
+    {
+        rows.Add(new TableRowDto(row));
+    }
+
+    return rows;
+});
+
 app.Run();
 
 static IResult ToHttpError<T>(Result<T> result)
