@@ -12,7 +12,7 @@ class Program
         while (true)
         {
             Console.Clear();
-            WriteColored("=== TURNERING ===", ConsoleColor.Cyan);
+            WriteColored("=== TURNERING ===", ConsoleColor.Magenta);
             Console.WriteLine();
             ShowTeams(tournament);
             Console.WriteLine();
@@ -177,7 +177,11 @@ class Program
             string homeName = match.Home.Name.ToString().PadRight(nameWidth);
             string awayName = match.Away.Name.ToString().PadRight(nameWidth);
             string status = match.IsPlayed ? "" : "(ikke spilt)";
-            Console.WriteLine($"{match.Number,3}  {homeName}  {DescribeScore(match)}  {awayName}  {status}");
+
+            Console.ForegroundColor = ConsoleColor.Cyan;
+            Console.Write($"{match.Number,3}");
+            Console.ResetColor();
+            Console.WriteLine($"  {homeName}  {DescribeScore(match)}  {awayName}  {status}");
         }
     }
 
