@@ -7,11 +7,14 @@ function homeView() {
                <p class="home-description">Alle lagene møtes én gang, og hver kamp tegner sitt eget bilde.</p>
             </div>
             <div class="home-status">
-               <p>${countPlayedMatches()} av ${model.data.matches.length} kamper er spilt</p>
+               <div class="home-actions">
+                  ${getMatchStatus()}
+                  ${getNewTournamentButton()}
+               </div>
                ${getNextMatchLink()}
             </div>
          </header>
-         ${teamLineupComponent()}
+         ${model.app.errorMessage ? /*html*/ `<p class="home-message">${escapeHtml(model.app.errorMessage)}</p>` : teamLineupComponent() + matchSetupComponent()}
       </div>
       <main>
          ${matchGalleryComponent()}
@@ -20,8 +23,19 @@ function homeView() {
    `;
 }
 
+function getMatchStatus() {
+   const matchCount = model.data.matches.length;
+   if (matchCount === 0) return "";
+   return /*html*/ `<p>${countPlayedMatches()} av ${matchCount} kamper er spilt</p>`;
+}
+
+function getNewTournamentButton() {
+   if (model.data.teams.length === 0) return "";
+   return /*html*/ `<button class="button button-quiet" onclick="startNewTournament()">Ny turnering</button>`;
+}
+
 function getNextMatchLink() {
    const match = getNextMatch();
    if (!match) return "";
-   return /*html*/ `<a class="button" href="#match/${match.number}">Neste kamp: ${match.home} mot ${match.away}</a>`;
+   return /*html*/ `<a class="button" href="#match/${match.number}">Neste kamp: ${escapeHtml(match.home)} mot ${escapeHtml(match.away)}</a>`;
 }

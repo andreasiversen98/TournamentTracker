@@ -52,6 +52,8 @@ canvas {
 }
 
 .home-header,
+.home-message,
+.match-setup,
 .team-lineup,
 .arena-teams,
 .arena-controls,
@@ -111,11 +113,33 @@ canvas {
    line-height: 1.4;
 }
 
+.home-message {
+   padding-block: 5vh;
+   font-size: 1.5rem;
+}
+
 .home-status {
    display: flex;
    flex-direction: column;
-   align-items: flex-start;
+   align-items: stretch;
    gap: 0.9rem;
+   text-align: center;
+}
+
+.home-actions {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: baseline;
+   justify-content: space-between;
+   gap: 0.5rem 2rem;
+   width: 100%;
+}
+
+.home-actions .button {
+   padding: 0;
+   border: 0;
+   text-decoration: underline;
+   text-underline-offset: 0.25em;
 }
 
 .home-status p {
@@ -124,26 +148,121 @@ canvas {
 
 .team-lineup {
    display: grid;
-   grid-template-columns: repeat(auto-fit, minmax(min(9rem, 40%), 1fr));
-   gap: 2rem;
+   grid-template-columns: repeat(4, 1fr);
+   gap: 1.25rem 2rem;
    padding-block: 5vh 0;
    list-style: none;
 }
 
 .team-lineup li {
-   display: flex;
-   flex-direction: column;
-   align-items: center;
-   gap: 1.75vh;
    min-width: 0;
    overflow-wrap: anywhere;
    font-size: 1.5rem;
    line-height: 1.2;
 }
 
-.team-lineup .team-logo {
+.team,
+.new-team {
+   display: flex;
+   align-items: center;
+   gap: 1.25rem;
    width: 100%;
-   max-width: clamp(6rem, 45vh - 14rem, 18rem);
+   text-align: left;
+}
+
+.team {
+   border: none;
+   background: none;
+   transition: opacity 0.2s;
+}
+
+.team span {
+   border-bottom: 1px solid transparent;
+}
+
+.team:hover span,
+.team[aria-pressed="true"] span {
+   border-color: var(--light);
+}
+
+.has-selection .team[aria-pressed="false"]:not(:hover) {
+   opacity: 0.45;
+}
+
+.new-team {
+   position: relative;
+}
+
+.new-team .team-logo {
+   opacity: 0.45;
+   transition: opacity 0.2s;
+}
+
+.new-team:has(input:not(:placeholder-shown)) .team-logo {
+   opacity: 1;
+}
+
+.new-team input {
+   width: 100%;
+   min-width: 0;
+   padding-right: 4.5rem;
+   border: none;
+   border-bottom: 1px solid var(--line);
+   background: none;
+   color: var(--light);
+   font: inherit;
+   outline: none;
+}
+
+.new-team input:focus {
+   border-color: var(--light);
+}
+
+.new-team input::placeholder {
+   color: var(--muted);
+}
+
+.new-team .button {
+   position: absolute;
+   right: 0;
+   padding: 0.4rem 0;
+   font-size: 1rem;
+   white-space: nowrap;
+}
+
+.new-team:has(input:placeholder-shown) .button {
+   visibility: hidden;
+}
+
+.new-team .error-message {
+   position: absolute;
+   top: calc(100% + 0.25rem);
+   right: 0;
+   width: 100%;
+   font-size: 1rem;
+   text-align: right;
+}
+
+.error-message {
+   color: #ffc12b;
+}
+
+.team-lineup:has(#teamError:not(:empty)) + .match-setup {
+   visibility: hidden;
+}
+
+.match-setup {
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   min-height: 3rem;
+   margin-top: 1vh;
+   color: var(--muted);
+   text-align: center;
+}
+
+.team-lineup .team-logo {
+   width: clamp(3rem, 22vh - 6.9rem, 8rem);
 }
 
 .arena-teams {
@@ -194,6 +313,17 @@ canvas {
    min-width: min(100%, 40rem);
    margin-inline: auto;
    aspect-ratio: 2 / 1;
+}
+
+.arena-logos {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   padding-inline: 12%;
+}
+
+.arena-logos .team-logo {
+   width: 24%;
 }
 
 .arena-controls {
@@ -347,6 +477,10 @@ canvas {
    font-size: 1.25rem;
 }
 
+.standings td:not(:first-child) {
+   white-space: nowrap;
+}
+
 @media (min-width: 76rem) {
    .home-intro {
       --picture-height: calc((min(100vw, 88rem) - 10rem) / 6);
@@ -359,6 +493,20 @@ canvas {
 }
 
 @media (max-width: 40rem) {
+   .team-lineup {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem 1rem;
+   }
+
+   .team-lineup li:has(.new-team) {
+      grid-column: 1 / -1;
+   }
+
+   .team,
+   .new-team {
+      gap: 0.75rem;
+   }
+
    .arena-teams {
       gap: 0.75rem;
    }
