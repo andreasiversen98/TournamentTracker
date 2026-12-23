@@ -1,0 +1,46 @@
+@host = http://localhost:5178
+
+### Hent lagene før noen er lagt til: 200 med tom liste
+GET {{host}}/teams
+
+### Legg til Falk: 204
+POST {{host}}/teams
+Content-Type: application/json
+
+{
+  "name": "Falk"
+}
+
+### Legg til Elg: 204
+POST {{host}}/teams
+Content-Type: application/json
+
+{
+  "name": "Elg"
+}
+
+### falk er samme navn som Falk: 409
+POST {{host}}/teams
+Content-Type: application/json
+
+{
+  "name": "falk"
+}
+
+### F er for kort: 400
+POST {{host}}/teams
+Content-Type: application/json
+
+{
+  "name": "F"
+}
+
+### Mangler navn: 400
+POST {{host}}/teams
+Content-Type: application/json
+
+{
+}
+
+### Hent lagene: 200 med Falk og Elg
+GET {{host}}/teams
