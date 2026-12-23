@@ -79,7 +79,12 @@ public class Tournament
             rows.Add(CreateRow(team));
         }
 
-        return rows;
+        return rows
+            .OrderByDescending(row => row.Points)
+            .ThenByDescending(row => row.GoalDifference)
+            .ThenByDescending(row => row.GoalsFor)
+            .ThenBy(row => row.Team.Name.Text)
+            .ToList();
     }
 
     private TableRow CreateRow(Team team)
