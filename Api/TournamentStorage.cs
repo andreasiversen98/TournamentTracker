@@ -35,6 +35,75 @@ public class TournamentStorage
         File.WriteAllText(_path, json);
     }
 
+    public Result<Tournament> Load()
+    {
+        if (!File.Exists(_path))
+        {
+            return Result<Tournament>.Success(new Tournament());
+        }
+
+        string json = File.ReadAllText(_path);
+        SavedTournament saved = JsonSerializer.Deserialize<SavedTournament>(json, JsonOptions)!;
+
+        try
+        {
+            return Result<Tournament>.Success(CreateTournament(saved));
+        }
+        catch (InvalidDataException exception)
+        {
+            return Result<Tournament>.Fail(exception.Message);
+        }
+    }
+
+    private static Tournament CreateTournament(SavedTournament saved)
+    {
+        var tournament = new Tournament();
+
+        foreach (string teamName in saved.Teams)
+        {
+            TeamName name = GetValue(TeamName.Create(teamName));
+            GetValue(tournament.AddTeam(name));
+        }
+
+        foreach (SavedMatch savedMatch in saved.Matches)
+        {
+            AddMatch(tournament, savedMatch);
+        }
+
+        return tournament;
+    }
+
+    private static void AddMatch(Tournament tournament, SavedMatch savedMatch)
+    {
+        TeamName homeName = GetValue(TeamName.Create(savedMatch.Home));
+        TeamName awayName = GetValue(TeamName.Create(savedMatch.Away));
+        Match match = GetValue(tournament.AddMatch(homeName, awayName));
+
+        if (savedMatch.HomeGoals == null && savedMatch.AwayGoals == null)
+        {
+            return;
+        }
+
+        if (savedMatch.HomeGoals == null || savedMatch.AwayGoals == null)
+        {
+            throw new InvalidDataException($"Kamp nummer {match.Number} mangler mål for ett av lagene.");
+        }
+
+        Goals homeGoals = GetValue(Goals.Create(savedMatch.HomeGoals.Value));
+        Goals awayGoals = GetValue(Goals.Create(savedMatch.AwayGoals.Value));
+        GetValue(match.RegisterResult(homeGoals, awayGoals));
+    }
+
+    private static T GetValue<T>(Result<T> result)
+    {
+        if (!result.IsSuccess)
+        {
+            throw new InvalidDataException(result.ErrorMessage);
+        }
+
+        return result.Value!;
+    }
+
     private static SavedMatch CreateSavedMatch(Match match)
     {
         return new SavedMatch

@@ -9,9 +9,17 @@ app.UseStaticFiles();
 bool isSample = args.Contains("--sample");
 var storage = new TournamentStorage(Path.Combine(app.Environment.ContentRootPath, "tournament.json"));
 
-Tournament tournament = isSample
-    ? SampleTournament.Create()
-    : new Tournament();
+Result<Tournament> loaded = isSample
+    ? Result<Tournament>.Success(SampleTournament.Create())
+    : storage.Load();
+
+if (!loaded.IsSuccess)
+{
+    Console.WriteLine($"Kunne ikke lese tournament.json: {loaded.ErrorMessage}");
+    return;
+}
+
+Tournament tournament = loaded.Value!;
 
 app.MapDelete("/tournament", () =>
 {
