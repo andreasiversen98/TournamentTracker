@@ -10,6 +10,12 @@ Tournament tournament = args.Contains("--sample")
     ? SampleTournament.Create()
     : new Tournament();
 
+app.MapDelete("/tournament", () =>
+{
+    tournament = new Tournament();
+    return Results.NoContent();
+});
+
 app.MapGet("/teams", () =>
 {
     var teams = new List<TeamDto>();

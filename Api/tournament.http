@@ -226,3 +226,9 @@ GET {{host}}/matches
 
 ### Hent tabellen: 200 med Falk først med 3 poeng
 GET {{host}}/table
+
+### Start en ny turnering: 204
+DELETE {{host}}/tournament
+
+### Hent lagene: 200 med tom liste
+GET {{host}}/teams
