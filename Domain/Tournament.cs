@@ -70,6 +70,59 @@ public class Tournament
         return match.RegisterResult(homeGoals, awayGoals);
     }
 
+    public IReadOnlyList<TableRow> GetTable()
+    {
+        var rows = new List<TableRow>();
+
+        foreach (Team team in _teams)
+        {
+            rows.Add(CreateRow(team));
+        }
+
+        return rows;
+    }
+
+    private TableRow CreateRow(Team team)
+    {
+        int wins = 0;
+        int draws = 0;
+        int losses = 0;
+        int goalsFor = 0;
+        int goalsAgainst = 0;
+
+        foreach (Match match in _matches)
+        {
+            bool isHome = match.Home == team;
+            bool isAway = match.Away == team;
+
+            if (match.Score == null || (!isHome && !isAway))
+            {
+                continue;
+            }
+
+            int ownGoals = isHome ? match.Score.Home.Number : match.Score.Away.Number;
+            int otherGoals = isHome ? match.Score.Away.Number : match.Score.Home.Number;
+
+            goalsFor += ownGoals;
+            goalsAgainst += otherGoals;
+
+            if (ownGoals > otherGoals)
+            {
+                wins++;
+            }
+            else if (ownGoals == otherGoals)
+            {
+                draws++;
+            }
+            else
+            {
+                losses++;
+            }
+        }
+
+        return new TableRow(team, wins, draws, losses, goalsFor, goalsAgainst);
+    }
+
     private Team? FindTeam(TeamName name)
     {
         return _teams.Find(t => t.Name.IsSameAs(name));
