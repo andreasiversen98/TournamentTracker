@@ -6,13 +6,17 @@ var app = builder.Build();
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
-Tournament tournament = args.Contains("--sample")
+bool isSample = args.Contains("--sample");
+var storage = new TournamentStorage(Path.Combine(app.Environment.ContentRootPath, "tournament.json"));
+
+Tournament tournament = isSample
     ? SampleTournament.Create()
     : new Tournament();
 
 app.MapDelete("/tournament", () =>
 {
     tournament = new Tournament();
+    SaveTournament();
     return Results.NoContent();
 });
 
@@ -41,6 +45,7 @@ app.MapPost("/teams", (CreateTeamRequest request) =>
         return ToHttpError(team);
     }
 
+    SaveTournament();
     return Results.NoContent();
 });
 
@@ -118,6 +123,14 @@ app.MapGet("/table", () =>
 });
 
 app.Run();
+
+void SaveTournament()
+{
+    if (!isSample)
+    {
+        storage.Save(tournament);
+    }
+}
 
 static IResult ToHttpError<T>(Result<T> result)
 {
