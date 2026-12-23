@@ -1,9 +1,11 @@
 function standingsComponent() {
+   if (model.data.table.length === 0) return "";
+
    let rows = "";
    for (const row of model.data.table) {
       rows += /*html*/ `
          <tr>
-            <th scope="row">${getTeamIcon(row.team)} ${row.team}</th>
+            <th scope="row">${getTeamIcon(row.team)} ${escapeHtml(row.team)}</th>
             <td>${row.played}</td>
             <td>${row.wins}</td>
             <td>${row.draws}</td>

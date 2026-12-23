@@ -17,6 +17,7 @@ function prepareMatch() {
 
 function playMatch() {
    model.viewState.arena.isPlaying = true;
+   model.viewState.arena.message = "";
    setView();
    requestAnimationFrame(startClock);
 }
@@ -59,6 +60,7 @@ function togglePause() {
 }
 
 function skipToEnd() {
+   if (!model.viewState.arena.isPlaying) return;
    while (!currentMatch.simulation.isFinished) {
       currentMatch.simulation.step(0.02);
       currentMatch.drawing.update(0.02);
@@ -66,10 +68,17 @@ function skipToEnd() {
    endMatch();
 }
 
-function endMatch() {
+async function endMatch() {
    const { match, simulation, drawing } = currentMatch;
-   model.viewState.arena.isPlaying = false;
-   saveSampleResult(match, simulation.goals, drawing.getPicture());
-   setView();
-   document.getElementById("arenaMessage").textContent = "Kampen er slutt";
+   const arena = model.viewState.arena;
+   const [homeGoals, awayGoals] = simulation.goals;
+   arena.isPlaying = false;
+   try {
+      await postResult(match.number, homeGoals, awayGoals);
+      model.data.pictures[match.number] = drawing.getPicture();
+      arena.message = "Kampen er slutt";
+   } catch (error) {
+      arena.message = error.message;
+   }
+   await refreshTournament();
 }
