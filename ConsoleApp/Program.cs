@@ -40,6 +40,11 @@ class Program
                 message = RegisterResult(tournament);
             }
 
+            if (pressed == ConsoleKey.D4)
+            {
+                message = SimulateMatch(tournament);
+            }
+
             if (pressed == ConsoleKey.Escape)
             {
                 break;
@@ -113,8 +118,30 @@ class Program
             return match.ErrorMessage!;
         }
 
-        Score score = match.Value!.Score!;
-        return $"{DescribeMatch(match.Value!)} endte {score.HomeGoals}-{score.AwayGoals}.";
+        return DescribeResult(match.Value!);
+    }
+
+    static string SimulateMatch(Tournament tournament)
+    {
+        Result<int> matchNumber = ReadNumber("Kampnummer: ");
+        if (!matchNumber.IsSuccess)
+        {
+            return matchNumber.ErrorMessage!;
+        }
+
+        Goals homeGoals = Goals.Create(Random.Shared.Next(0, 5)).Value!;
+        Goals awayGoals = Goals.Create(Random.Shared.Next(0, 5)).Value!;
+
+        Result<Match> match = tournament.RegisterResult(matchNumber.Value, homeGoals, awayGoals);
+        if (!match.IsSuccess)
+        {
+            return match.ErrorMessage!;
+        }
+
+        var animation = new MatchAnimation(match.Value!);
+        animation.Play();
+
+        return DescribeResult(match.Value!);
     }
 
     static Result<Goals> ReadGoals(string label)
@@ -195,6 +222,12 @@ class Program
         return $"{match.Home.Name} - {match.Away.Name}";
     }
 
+    static string DescribeResult(Match match)
+    {
+        Score score = match.Score!;
+        return $"{DescribeMatch(match)} endte {score.HomeGoals}-{score.AwayGoals}.";
+    }
+
     static string DescribeScore(Match match)
     {
         if (match.Score == null)
@@ -211,6 +244,7 @@ class Program
         Console.WriteLine("  [1]   Legg til lag");
         Console.WriteLine("  [2]   Sett opp kamp");
         Console.WriteLine("  [3]   Registrer resultat");
+        Console.WriteLine("  [4]   Simuler kamp");
         Console.WriteLine("  [Esc] Avslutt");
     }
 
