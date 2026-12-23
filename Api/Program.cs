@@ -67,6 +67,34 @@ app.MapPost("/matches", (CreateMatchRequest request) =>
     return Results.NoContent();
 });
 
+app.MapPost("/matches/{number}/result", (int number, RegisterResultRequest request) =>
+{
+    if (request.HomeGoals == null || request.AwayGoals == null)
+    {
+        return Results.BadRequest("Du må oppgi mål for begge lagene.");
+    }
+
+    Result<Goals> homeGoals = Goals.Create(request.HomeGoals.Value);
+    if (!homeGoals.IsSuccess)
+    {
+        return ToHttpError(homeGoals);
+    }
+
+    Result<Goals> awayGoals = Goals.Create(request.AwayGoals.Value);
+    if (!awayGoals.IsSuccess)
+    {
+        return ToHttpError(awayGoals);
+    }
+
+    Result<Match> match = tournament.RegisterResult(number, homeGoals.Value!, awayGoals.Value!);
+    if (!match.IsSuccess)
+    {
+        return ToHttpError(match);
+    }
+
+    return Results.NoContent();
+});
+
 app.Run();
 
 static IResult ToHttpError<T>(Result<T> result)

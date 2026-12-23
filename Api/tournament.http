@@ -102,3 +102,66 @@ Content-Type: application/json
 
 ### Hent kampene: 200 med Falk mot Elg, ikke spilt
 GET {{host}}/matches
+
+### Mangler begge målene: 400
+POST {{host}}/matches/1/result
+Content-Type: application/json
+
+{
+}
+
+### Mangler bortemål: 400
+POST {{host}}/matches/1/result
+Content-Type: application/json
+
+{
+  "homeGoals": 2
+}
+
+### 100 mål er for mange: 400
+POST {{host}}/matches/1/result
+Content-Type: application/json
+
+{
+  "homeGoals": 100,
+  "awayGoals": 1
+}
+
+### -1 mål er for lite: 400
+POST {{host}}/matches/1/result
+Content-Type: application/json
+
+{
+  "homeGoals": 2,
+  "awayGoals": -1
+}
+
+### Kamp 9 finnes ikke: 404
+POST {{host}}/matches/9/result
+Content-Type: application/json
+
+{
+  "homeGoals": 2,
+  "awayGoals": 1
+}
+
+### Falk mot Elg ender 2-1: 204
+POST {{host}}/matches/1/result
+Content-Type: application/json
+
+{
+  "homeGoals": 2,
+  "awayGoals": 1
+}
+
+### Resultatet kan ikke endres: 409
+POST {{host}}/matches/1/result
+Content-Type: application/json
+
+{
+  "homeGoals": 5,
+  "awayGoals": 5
+}
+
+### Hent kampene: 200 med Falk mot Elg, 2-1
+GET {{host}}/matches
