@@ -12,12 +12,13 @@ class Program
         while (true)
         {
             Console.Clear();
+            WriteColored("=== TURNERING ===", ConsoleColor.Cyan);
+            Console.WriteLine();
             ShowTeams(tournament);
             Console.WriteLine();
-            Console.WriteLine("1    Legg til lag");
-            Console.WriteLine("Esc  Avslutt");
+            ShowMenu();
             Console.WriteLine();
-            Console.WriteLine(message);
+            WriteColored(message, ConsoleColor.Yellow);
 
             ConsoleKey pressed = Console.ReadKey(true).Key;
             message = "";
@@ -54,16 +55,30 @@ class Program
 
     static void ShowTeams(Tournament tournament)
     {
-        Console.WriteLine("Lag:");
+        WriteColored($"LAG ({tournament.Teams.Count})", ConsoleColor.Green);
 
         if (tournament.Teams.Count == 0)
         {
-            Console.WriteLine("Ingen lag er lagt til ennå.");
+            Console.WriteLine("  Ingen lag er lagt til ennå.");
         }
 
         foreach (Team team in tournament.Teams)
         {
-            Console.WriteLine(team.Name);
+            Console.WriteLine($"  {team.Name}");
         }
+    }
+
+    static void ShowMenu()
+    {
+        WriteColored("MENY", ConsoleColor.Green);
+        Console.WriteLine("  [1]   Legg til lag");
+        Console.WriteLine("  [Esc] Avslutt");
+    }
+
+    static void WriteColored(string text, ConsoleColor color)
+    {
+        Console.ForegroundColor = color;
+        Console.WriteLine(text);
+        Console.ResetColor();
     }
 }
