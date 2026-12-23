@@ -10,7 +10,7 @@ function createMissingPictures() {
 }
 
 function createPicture(match) {
-   const seed = match.pictureSeed ?? findSeed(match);
+   const seed = match.seed ?? findSeed(match);
    if (seed === null) return "";
    const simulation = new MatchSimulation(createRandom(seed));
    const styles = [getTeamStyle(match.home), getTeamStyle(match.away)];

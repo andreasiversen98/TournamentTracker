@@ -50,6 +50,6 @@ function postMatch(home, away) {
    return apiPost("/matches", { home, away });
 }
 
-function postResult(number, homeGoals, awayGoals, pictureSeed) {
-   return apiPost(`/matches/${number}/result`, { homeGoals, awayGoals, pictureSeed });
+function postResult(number, homeGoals, awayGoals, seed) {
+   return apiPost(`/matches/${number}/result`, { homeGoals, awayGoals, seed });
 }

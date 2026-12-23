@@ -114,7 +114,7 @@ app.MapPost("/matches/{number}/result", (int number, RegisterResultRequest reque
         return ToHttpError(awayGoals);
     }
 
-    Result<Match> match = tournament.RegisterResult(number, homeGoals.Value!, awayGoals.Value!, request.PictureSeed);
+    Result<Match> match = tournament.RegisterResult(number, homeGoals.Value!, awayGoals.Value!, request.Seed);
     if (!match.IsSuccess)
     {
         return ToHttpError(match);

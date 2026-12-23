@@ -91,7 +91,7 @@ public class TournamentStorage
 
         Goals homeGoals = GetValue(Goals.Create(savedMatch.HomeGoals.Value));
         Goals awayGoals = GetValue(Goals.Create(savedMatch.AwayGoals.Value));
-        GetValue(match.RegisterResult(homeGoals, awayGoals, savedMatch.PictureSeed));
+        GetValue(match.RegisterResult(homeGoals, awayGoals, savedMatch.Seed));
     }
 
     private static T GetValue<T>(Result<T> result)
@@ -112,7 +112,7 @@ public class TournamentStorage
             Away = match.Away.Name.ToString(),
             HomeGoals = match.Score?.HomeGoals,
             AwayGoals = match.Score?.AwayGoals,
-            PictureSeed = match.Score?.PictureSeed
+            Seed = match.Score?.Seed
         };
     }
 }

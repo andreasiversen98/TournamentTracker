@@ -31,14 +31,14 @@ public class Match
         return Result<Match>.Success(new Match(number, home, away));
     }
 
-    public Result<Match> RegisterResult(Goals homeGoals, Goals awayGoals, int? pictureSeed = null)
+    public Result<Match> RegisterResult(Goals homeGoals, Goals awayGoals, int? seed = null)
     {
         if (IsPlayed)
         {
             return Result<Match>.Fail("Kampen har allerede et resultat.", "conflict");
         }
 
-        Score = new Score(homeGoals, awayGoals, pictureSeed);
+        Score = new Score(homeGoals, awayGoals, seed);
         return Result<Match>.Success(this);
     }
 }
